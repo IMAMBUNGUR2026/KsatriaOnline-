@@ -17,20 +17,22 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17 untuk ECJ
+      - name: Setup JDK 17 untuk ECJ & ProGuard
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Download ECJ, stub CLDC/MIDP
+      - name: Download ECJ, stub CLDC/MIDP, ProGuard
         run: |
-          mkdir -p tools stubs build build_out
+          mkdir -p tools stubs build_raw build build_out manifest_fix/META-INF
           sudo apt-get update && sudo apt-get install -y zip unzip curl python3
           curl -fL --retry 3 -o tools/ecj.jar "https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar"
           curl -fL --retry 3 -o stubs/cldc.jar "https://repo.maven.apache.org/maven2/org/microemu/cldcapi10/2.0.4/cldcapi10-2.0.4.jar"
           curl -fL --retry 3 -o stubs/midp.jar "https://repo.maven.apache.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar"
-          ls -lh tools/ecj.jar stubs/cldc.jar stubs/midp.jar
+          curl -fL --retry 3 -o tools/proguard.zip "https://github.com/Guardsquare/proguard/releases/download/v7.4.2/proguard-7.4.2.zip"
+          unzip -o tools/proguard.zip -d tools/proguard
+          ls -lh tools/ecj.jar stubs/cldc.jar stubs/midp.jar tools/proguard/lib/proguard.jar
 
       - name: Preprocess source hasil decompile
         run: |
@@ -41,11 +43,14 @@ jobs:
           base = Path("decompiled/KsatriaOnline_v404")
           bad_files = []
           fixed = 0
+          all_java = list(base.rglob("*.java"))
+          print(f"Total file java: {len(all_java)}")
 
-          for p in base.rglob("*.java"):
+          for p in all_java:
               s = p.read_text(encoding="utf-8", errors="ignore")
               orig = s
 
+              # Skip file yang CFR-nya ngeluarin artefak goto/label
               if ("** GOTO" in s or "** continue" in s
                   or re.search(r'\blbl-\d+', s) or "lbl-1000:" in s):
                   bad_files.append(str(p))
@@ -54,7 +59,7 @@ jobs:
               # kodeNuklir_SDDE-372 -> kodeNuklir_SDDE_372
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_]*)-([0-9]+)', r'\1_\2', s)
 
-              # field boolean bernama 'int'
+              # field boolean bernama 'int' -> intFlag
               s = re.sub(r'\bboolean int;', 'boolean intFlag;', s)
               s = re.sub(r'\bif \(int\)', 'if (intFlag)', s)
               s = re.sub(r'\bint = (true|false);', r'intFlag = \1;', s)
@@ -91,21 +96,82 @@ jobs:
             -encoding UTF-8 \
             -bootclasspath stubs/cldc.jar:stubs/midp.jar \
             -cp "$JAR" \
-            -d build \
+            -d build_raw \
             @sources.txt || true
 
-          echo "Jumlah .class hasil compile:"
+          echo "Jumlah .class mentah:"
+          find build_raw -name '*.class' | wc -l
+
+      - name: Preverify class pakai ProGuard -microedition
+        run: |
+          cat > proguard.cfg <<'CFG'
+          -injars build_raw
+          -outjars build
+          -libraryjars KsatriaOnline_v404.jar
+          -libraryjars stubs/cldc.jar
+          -libraryjars stubs/midp.jar
+          -dontshrink
+          -dontoptimize
+          -dontobfuscate
+          -microedition
+          -target 1.4
+          -ignorewarnings
+          -dontwarn
+          CFG
+          java -cp "tools/proguard/lib/*" proguard.ProGuard proguard.cfg
+          echo "Jumlah .class preverified:"
           find build -name '*.class' | wc -l
+
+      - name: Bersihin MANIFEST.MF dari digest lama
+        run: |
+          JAR="KsatriaOnline_v404.jar"
+          OUT="build_out/KsatriaOnline_v404_rebuilt.jar"
+          unzip -p "$JAR" META-INF/MANIFEST.MF > orig_manifest.txt || true
+          python3 - <<'PY'
+          from pathlib import Path
+          text = Path("orig_manifest.txt").read_text(encoding="utf-8", errors="ignore") if Path("orig_manifest.txt").exists() else ""
+          main = []
+          for line in text.splitlines():
+              if line.startswith("Name:"):
+                  break
+              main.append(line)
+          while main and main[-1].strip() == "":
+              main.pop()
+          out = "\n".join(main) + "\n"
+          Path("manifest_fix/META-INF/MANIFEST.MF").write_text(out, encoding="utf-8")
+          print("MANIFEST.MF dibersihin dari digest per-entry")
+          PY
 
       - name: Repack JAR ori
         run: |
           JAR="KsatriaOnline_v404.jar"
           OUT="build_out/KsatriaOnline_v404_rebuilt.jar"
           cp "$JAR" "$OUT"
-          jar uf "$OUT" -C build .
           zip -d "$OUT" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' || true
-          echo "Isi awal JAR hasil rebuild:"
-          jar tf "$OUT" | head -n 30
+          jar uf "$OUT" -C manifest_fix META-INF/MANIFEST.MF
+          jar uf "$OUT" -C build .
+          ls -lh "$JAR" "$OUT"
+
+      - name: Bandingin daftar entri JAR & bikin laporan
+        run: |
+          JAR="KsatriaOnline_v404.jar"
+          OUT="build_out/KsatriaOnline_v404_rebuilt.jar"
+          jar tf "$JAR" | sort > orig_entries.txt
+          jar tf "$OUT" | sort > new_entries.txt
+          {
+            echo "=== LAPORAN REBUILD ==="
+            echo "Original size: $(ls -lh "$JAR" | awk '{print $5}')"
+            echo "Rebuilt size : $(ls -lh "$OUT" | awk '{print $5}')"
+            echo "Total entri ori : $(wc -l < orig_entries.txt)"
+            echo "Total entri baru: $(wc -l < new_entries.txt)"
+            echo ""
+            echo "=== FILE DI-SKIP (CFR rusak) ==="
+            cat bad_files.txt || true
+            echo ""
+            echo "=== ENTRI HILANG DI REBUILD ==="
+            comm -23 orig_entries.txt new_entries.txt | head -n 100
+          } > build_out/report.txt
+          cat build_out/report.txt
 
       - name: Commit hasil build
         run: |
@@ -115,6 +181,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan"
           else
-            git commit -m "Rebuild ori 404 jar"
+            git commit -m "Rebuild ori 404 jar with preverify"
             git push
           fi
