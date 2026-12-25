@@ -1,0 +1,227 @@
+Summary for Skill_Brutall_RAPID_HIT_400 (16).jar
+Decompiled with CFR 0.152
+
+
+MOD.IMAMBUNGUR.DoubleHit
+----------------------------
+
+buildCleavePayload(short byte )
+  Unable to fully structure code
+
+
+MOD.IMAMBUNGUR.atkdiam
+----------------------------
+
+loadSettings()
+  Unable to fully structure code
+  Could not resolve type clashes
+saveSettings()
+  Unable to fully structure code
+  Could not resolve type clashes
+
+
+ah
+----------------------------
+
+b(int )
+  Unable to fully structure code
+a()
+  Unable to fully structure code
+a(bx )
+  Unable to fully structure code
+b(int int )
+  Unable to fully structure code
+e()
+  Unable to fully structure code
+  Could not resolve type clashes
+
+
+al
+----------------------------
+
+run()
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 10[TRYBLOCK] [13 : 471->563)] java.lang.Exception
+
+
+bq
+----------------------------
+
+W()
+  Unable to fully structure code
+a()
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 16[TRYBLOCK] [57 : 1898->2007)] java.lang.Exception
+a(int int )
+  Unable to fully structure code
+b(fa )
+  Unable to fully structure code
+
+
+bw
+----------------------------
+
+d()
+  Unable to fully structure code
+
+
+cf
+----------------------------
+
+a(bx )
+  Unable to fully structure code
+a(bx int int boolean o )
+  Handled impossible loop by adding 'first' condition
+b(bx )
+  Handled impossible loop by adding 'first' condition
+g()
+  Unable to fully structure code
+
+
+cn
+----------------------------
+
+a()
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 17[TRYBLOCK] [31 : 615->627)] java.lang.Exception
+a(int int )
+  Unable to fully structure code
+a(bx )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 18[TRYBLOCK] [47 : 1655->1700)] java.lang.Exception
+a(int int int int int )
+  Unable to fully structure code
+  Could not resolve type clashes
+
+
+cx
+----------------------------
+
+a(bx )
+  Unable to fully structure code
+
+
+er
+----------------------------
+
+D(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [12[UNCONDITIONALDOLOOP]], but top level block is 2[TRYBLOCK]
+H(ep )
+  Unable to fully structure code
+J(ep )
+  Unable to fully structure code
+R(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 4[TRYBLOCK] [6 : 216->225)] java.lang.Exception
+S(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 12[TRYBLOCK] [15 : 830->863)] java.lang.Exception
+X(ep )
+  Handled impossible loop by adding 'first' condition
+Z(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 4[TRYBLOCK] [6 : 220->280)] java.lang.Exception
+a(ep byte byte )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 6[TRYBLOCK] [7 : 174->246)] java.lang.Exception
+a(ep et byte )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 19[TRYBLOCK] [21 : 1032->1086)] java.lang.Exception
+aD(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 2[TRYBLOCK] [2 : 196->208)] java.lang.Exception
+aE(ep )
+  Unable to fully structure code
+aI(ep )
+  Unable to fully structure code
+aJ(ep )
+  Unable to fully structure code
+aM(ep )
+  Unable to fully structure code
+aO(ep )
+  Unable to fully structure code
+aP(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 4[TRYBLOCK] [5 : 131->189)] java.lang.Exception
+ad(ep )
+  Unable to fully structure code
+  Could not resolve type clashes
+ag(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 8[TRYBLOCK] [8 : 223->232)] java.lang.Exception
+aq(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 2[TRYBLOCK] [2 : 108->296)] java.lang.Exception
+au(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 3[TRYBLOCK] [3 : 194->266)] java.lang.Exception
+av(ep )
+  Unable to fully structure code
+b(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 30[TRYBLOCK] [56 : 1208->1222)] java.io.IOException
+c(ep )
+  Unable to fully structure code
+e(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 37[TRYBLOCK] [44 : 933->969)] java.lang.Exception
+h(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 11[TRYBLOCK] [19 : 552->598)] java.lang.Exception
+j(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 15[TRYBLOCK] [19 : 662->670)] java.lang.Exception
+m(ep )
+  Exception : java.lang.UnsupportedOperationException
+p(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 7[TRYBLOCK] [14 : 377->386)] java.lang.Exception
+r(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 43[TRYBLOCK] [44 : 1061->1067)] java.lang.Exception
+u(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 7[TRYBLOCK] [7 : 124->166)] java.lang.Exception
+L(ep )
+  Unable to fully structure code
+aR(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 1[TRYBLOCK] [2 : 140->197)] java.lang.Exception
+ak(ep )
+  Unable to fully structure code
+as(ep )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [8[UNCONDITIONALDOLOOP], 7[UNCONDITIONALDOLOOP]], but top level block is 2[TRYBLOCK]
+
+
+fa
+----------------------------
+
+c(bx int )
+  Unable to fully structure code
+
+
+fc
+----------------------------
+
+g()
+  Unable to fully structure code
+  Could not resolve type clashes
+
+
+fn
+----------------------------
+
+a(int int )
+  Unable to fully structure code
+
+
+fo
+----------------------------
+
+a(bx )
+  Unable to fully structure code
+
+
+i
+----------------------------
+
+<init>(int bf et int )
+  Unable to fully structure code
+
+
+q
+----------------------------
+
+a(byte int int int int )
+  Unable to fully structure code
+a(byte java.lang.String byte short int )
+  Unable to fully structure code
+a(int et java.lang.String short int byte )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Back jump on a try block [egrp 3[TRYBLOCK] [4 : 103->113)] java.lang.Exception
+a(et byte )
+  Unable to fully structure code
+
+
+y
+----------------------------
+
+a(byte[] )
+  Unable to fully structure code
