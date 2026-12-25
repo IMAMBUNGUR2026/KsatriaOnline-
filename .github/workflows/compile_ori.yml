@@ -17,16 +17,21 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: Setup JDK 17 untuk ECJ
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Install JDK 8 & tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-8-jdk zip unzip curl python3
+          /usr/lib/jvm/java-8-openjdk-amd64/bin/java -version
+
       - name: Download ECJ, stub CLDC/MIDP, ProGuard 6.2.2
         run: |
           mkdir -p tools stubs build_raw build build_out manifest_fix/META-INF
-          sudo apt-get update && sudo apt-get install -y zip unzip curl python3
           curl -fL --retry 3 -o tools/ecj.jar "https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar"
           curl -fL --retry 3 -o stubs/cldc.jar "https://repo.maven.apache.org/maven2/org/microemu/cldcapi10/2.0.4/cldcapi10-2.0.4.jar"
           curl -fL --retry 3 -o stubs/midp.jar "https://repo.maven.apache.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar"
@@ -102,20 +107,25 @@ jobs:
         run: |
           cat > proguard.cfg <<'CFG'
           -injars build_raw
-          -outjars build
-          -libraryjars KsatriaOnline_v404.jar
+          -outjars build_proguard.jar
           -libraryjars stubs/cldc.jar
           -libraryjars stubs/midp.jar
+          -libraryjars KsatriaOnline_v404.jar
           -dontshrink
           -dontoptimize
           -dontobfuscate
           -microedition
-          -target 1.4
           -ignorewarnings
           -dontnote
           -dontwarn
           CFG
-          java -cp tools/proguard.jar proguard.ProGuard proguard.cfg
+
+          /usr/lib/jvm/java-8-openjdk-amd64/bin/java \
+            -cp tools/proguard.jar \
+            proguard.ProGuard @proguard.cfg
+
+          mkdir -p build
+          (cd build && jar xf ../build_proguard.jar)
           echo "Jumlah .class preverified:"
           find build -name '*.class' | wc -l
 
@@ -177,6 +187,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan"
           else
-            git commit -m "Rebuild ori 404 with ProGuard preverify"
+            git commit -m "Rebuild ori 404 with fixed ProGuard preverify"
             git push
           fi
