@@ -1,0 +1,120 @@
+=== LAPORAN REBUILD ===
+Original size: 1.1M
+Rebuilt size : 1.1M
+Total entri ori : 916
+Total entri baru: 916
+
+=== MANIFEST.MF DI JAR BARU ===
+Manifest-Version: 1.0
+MIDlet-Vendor: TeaM
+MIDlet-Version: 4.0.4
+MIDlet-1: Ksatria Online,/icon.png,com.silverknight.TemMidlet
+MicroEdition-Configuration: CLDC-1.0
+Created-By: 1.7.0_80 (Oracle Corporation)
+MIDlet-Name: KsatriaOnline
+MicroEdition-Profile: MIDP-2.0
+
+
+=== FILE DI-SKIP PREPROCESSING ===
+
+=== FILE GAGAL ECJ ===
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/aa.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ab.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ac.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ae.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/af.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/am.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/an.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ao.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/aq.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/aw.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ax.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ba.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/be.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bg.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bh.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bi.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bk.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bl.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bo.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bp.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bq.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/br.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bs.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bt.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bu.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bv.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bx.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/bz.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ca.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cd.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cg.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ch.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ci.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cj.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ck.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cl.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/com/silverknight/TemMidlet.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/com/silverknight/a.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ct.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cu.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cv.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cw.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cx.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cy.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/cz.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/da.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/db.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dc.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dd.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/df.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dg.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dh.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dj.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dm.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dn.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/do.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dr.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ds.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dv.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dw.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dx.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/dy.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/eb.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ed.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ee.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ef.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/eg.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/eh.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ej.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ek.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/el.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/em.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/en.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/eo.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/eq.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/eu.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ex.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ez.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/f.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/fc.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/fm.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/fq.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/fr.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/fs.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/ft.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/fx.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/gb.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/gd.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/gm.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/gp.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/gq.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/gr.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/i.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/j.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/k.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/m.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/u.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/x.java
+/home/runner/work/KsatriaOnline-/KsatriaOnline-/work_src/z.java
+=== ENTRI HILANG DI REBUILD ===
