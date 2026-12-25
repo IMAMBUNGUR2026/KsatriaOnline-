@@ -1,6 +1,10 @@
 name: Compile Mod JAR
 
 on:
+  push:
+    paths:
+      - 'decompiled/Skill_Brutall_RAPID_HIT_400 (16)/MOD/IMAMBUNGUR/**'
+      - '.github/workflows/compile.yml'
   workflow_dispatch:
 
 permissions:
@@ -27,20 +31,16 @@ jobs:
 
       - name: Compile MOD/IMAMBUNGUR
         run: |
-          JAR="Skill_Brutall_RAPID_HIT_400 (16).jar"
+          JAR=$(ls -1 Skill_Brutall*.jar | head -n 1)
+          echo "Pakai JAR: $JAR"
           CP="$JAR:stubs/cldc.jar:stubs/midp.jar"
-          SRC="decompiled/Skill_Brutall_RAPID_HIT_400 (16)"
-          find "$SRC" -name '*.java' > sources.txt
-          echo "Sumber yang dikompilasi:"
-          cat sources.txt
-          if ! javac -source 1.3 -target 1.3 -encoding UTF-8 -cp "$CP" -d build @sources.txt; then
-            echo "Compile 1.3 gagal, coba 1.4..."
-            javac -source 1.4 -target 1.4 -encoding UTF-8 -cp "$CP" -d build @sources.txt
-          fi
+          SRC="decompiled/Skill_Brutall_RAPID_HIT_400 (16)/MOD/IMAMBUNGUR"
+          find "$SRC" -name '*.java' -exec javac -source 1.3 -target 1.3 -encoding UTF-8 -cp "$CP" -d build {} + || \
+          find "$SRC" -name '*.java' -exec javac -source 1.4 -target 1.4 -encoding UTF-8 -cp "$CP" -d build {} +
 
       - name: Repack JAR
         run: |
-          JAR="Skill_Brutall_RAPID_HIT_400 (16).jar"
+          JAR=$(ls -1 Skill_Brutall*.jar | head -n 1)
           OUT="build_out/Skill_Brutall_RAPID_HIT_400_mod.jar"
           cp "$JAR" "$OUT"
           jar uf "$OUT" -C build MOD
