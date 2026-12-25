@@ -35,20 +35,22 @@ jobs:
 
       - name: Download ECJ, stub CLDC/MIDP, ProGuard 6.2.2
         run: |
-          mkdir -p tools stubs build_raw build build_out manifest_fix
+          mkdir -p tools stubs build_raw build build_out
           curl -fL --retry 3 -o tools/ecj.jar "https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar"
           curl -fL --retry 3 -o stubs/cldc.jar "https://repo.maven.apache.org/maven2/org/microemu/cldcapi10/2.0.4/cldcapi10-2.0.4.jar"
           curl -fL --retry 3 -o stubs/midp.jar "https://repo.maven.apache.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar"
           curl -fL --retry 3 -o tools/proguard.jar "https://repo.maven.apache.org/maven2/net/sf/proguard/proguard-base/6.2.2/proguard-base-6.2.2.jar"
           ls -lh tools/ecj.jar tools/proguard.jar stubs/cldc.jar stubs/midp.jar
 
-      - name: Preprocess source hasil decompile
+      - name: Preprocess source di folder kerja (repo tetap bersih)
         run: |
+          rm -rf work_src
+          cp -r "decompiled/KsatriaOnline_v404" work_src
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          base = Path("decompiled/KsatriaOnline_v404")
+          base = Path("work_src")
           bad_files = []
           fixed = 0
           all_java = sorted(base.rglob("*.java"))
@@ -58,16 +60,12 @@ jobs:
               s = p.read_text(encoding="utf-8", errors="ignore")
               orig = s
 
-              # Skip file yang hasil CFR-nya masih ada artefak goto/label
               if ("** GOTO" in s or "** continue" in s
                   or re.search(r'\blbl-\d+', s) or "lbl-1000:" in s):
                   bad_files.append(str(p))
                   continue
 
-              # Fix identifier ilegal: kodeNuklir_SDDE-372 -> kodeNuklir_SDDE_372
               s = re.sub(r'([A-Za-z_][A-Za-z0-9_]*)-([0-9]+)', r'\1_\2', s)
-
-              # Fix field boolean bernama keyword 'int'
               s = re.sub(r'\bboolean int;', 'boolean intFlag;', s)
               s = re.sub(r'\bif \(int\)', 'if (intFlag)', s)
               s = re.sub(r'\bint = (true|false);', r'intFlag = \1;', s)
@@ -86,7 +84,7 @@ jobs:
       - name: Compile file ori pakai ECJ target 1.4
         run: |
           JAR="KsatriaOnline_v404.jar"
-          find "decompiled/KsatriaOnline_v404" -name '*.java' | sort > all_sources.txt
+          find work_src -name '*.java' | sort > all_sources.txt
 
           if [ -s bad_files.txt ]; then
             grep -Fvf bad_files.txt all_sources.txt > sources.txt || cp all_sources.txt sources.txt
@@ -114,7 +112,7 @@ jobs:
 
           python3 - <<'PY'
           from pathlib import Path
-          import re, shutil
+          import re
 
           log = Path("ecj_output.txt")
           text = log.read_text(encoding="utf-8", errors="ignore") if log.exists() else ""
@@ -125,11 +123,14 @@ jobs:
           for f in sorted(failed_java)[:30]:
               print("ECJ FAIL:", f)
 
-          base = Path("decompiled/KsatriaOnline_v404").resolve()
+          base = Path("work_src").resolve()
           raw = Path("build_raw")
           removed = 0
           for jf in failed_java:
-              rel = jf.relative_to(base)
+              try:
+                  rel = jf.relative_to(base)
+              except ValueError:
+                  continue
               pkg_dir = raw / rel.parent
               stem = rel.stem
               for cf in pkg_dir.glob(stem + "*.class"):
@@ -170,18 +171,17 @@ jobs:
           echo "Jumlah .class preverified:"
           find build -name '*.class' | wc -l
 
-      - name: Bersihin MANIFEST.MF dan Repack JAR pakai Python
+      - name: Repack JAR pakai Python (manifest aman)
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import zipfile, shutil
+          import zipfile
 
           src_jar = Path("KsatriaOnline_v404.jar")
           out_jar = Path("build_out/KsatriaOnline_v404_rebuilt.jar")
           build_dir = Path("build")
           out_jar.parent.mkdir(parents=True, exist_ok=True)
 
-          # Kumpulkan class hasil preverify: key = path relatif dalam jar (pakai /)
           new_classes = {}
           for cf in build_dir.rglob("*.class"):
               arcname = cf.relative_to(build_dir).as_posix()
@@ -189,12 +189,10 @@ jobs:
 
           print(f"Class yang akan ditimpa: {len(new_classes)}")
 
-          # Baca original JAR
           with zipfile.ZipFile(src_jar, "r") as zin:
               names = zin.namelist()
               infos = {info.filename: info for info in zin.infolist()}
 
-              # Ambil MANIFEST.MF asli
               manifest_raw = zin.read("META-INF/MANIFEST.MF").decode("utf-8", errors="ignore") if "META-INF/MANIFEST.MF" in names else ""
               lines = manifest_raw.replace("\r\n", "\n").replace("\r", "\n").split("\n")
 
@@ -207,13 +205,11 @@ jobs:
               while main_lines and main_lines[-1].strip() == "":
                   main_lines.pop()
 
-              # Pastikan atribut wajib ada kalau manifest asli kosong
               if not any(l.startswith("Manifest-Version:") for l in main_lines):
                   main_lines.insert(0, "Manifest-Version: 1.0")
               if not any(l.startswith("Created-By:") for l in main_lines):
                   main_lines.append("Created-By: rebuild-workflow")
 
-              # Tulis CRLF + blank line penutup section utama
               manifest_clean = ("\r\n".join(main_lines) + "\r\n\r\n").encode("utf-8")
               Path("manifest_fix").mkdir(parents=True, exist_ok=True)
               Path("manifest_fix/MANIFEST.MF").write_bytes(manifest_clean)
@@ -223,12 +219,9 @@ jobs:
               if not any(l.startswith("MIDlet-1:") for l in main_lines):
                   print("WARNING: MIDlet-1 tidak ada di manifest asli!")
 
-              # Tulis JAR baru
               with zipfile.ZipFile(out_jar, "w", compression=zipfile.ZIP_DEFLATED) as zout:
-                  # 1) MANIFEST.MF ditaruh paling awal
                   zout.writestr("META-INF/MANIFEST.MF", manifest_clean, compress_type=zipfile.ZIP_DEFLATED)
 
-                  # 2) Copy semua entri ori kecuali manifest, signature, dan class yang akan ditimpa
                   overwritten = set()
                   for name in names:
                       low = name.upper()
@@ -243,7 +236,6 @@ jobs:
                       data = zin.read(name)
                       zout.writestr(info, data)
 
-                  # 3) Masukkan class baru hasil preverify
                   for arcname, cf in sorted(new_classes.items()):
                       zout.write(cf, arcname)
                       overwritten.add(arcname)
@@ -280,18 +272,16 @@ jobs:
             comm -23 orig_entries.txt new_entries.txt | head -n 100
           } > build_out/report.txt
           cat build_out/report.txt
-          
-   - name: Commit hasil build
-  run: |
-    git config user.name "github-actions[bot]"
-    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-    git add build_out
-    if git diff --cached --quiet; then
-      echo "Tidak ada perubahan"
-    else
-      git commit -m "Rebuild ori 404 with valid manifest"
-      git checkout -- .
-      git clean -fd
-      git pull --rebase origin main
-      git push
-    fi
+
+      - name: Commit hasil build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build_out
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan"
+          else
+            git commit -m "Rebuild ori 404 with valid manifest"
+            git pull --rebase origin main
+            git push
+          fi
