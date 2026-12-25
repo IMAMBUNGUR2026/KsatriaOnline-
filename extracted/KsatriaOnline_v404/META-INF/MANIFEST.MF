@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+MIDlet-Vendor: TeaM
+MIDlet-Version: 4.0.4
+MIDlet-1: Ksatria Online,/icon.png,com.silverknight.TemMidlet
+MicroEdition-Configuration: CLDC-1.0
+Created-By: 1.7.0_80 (Oracle Corporation)
+MIDlet-Name: KsatriaOnline
+MicroEdition-Profile: MIDP-2.0
+
