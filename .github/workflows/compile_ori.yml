@@ -1,0 +1,120 @@
+name: Compile Ori 404 JAR
+
+on:
+  push:
+    paths:
+      - 'decompiled/KsatriaOnline_v404/**'
+      - '.github/workflows/compile_ori.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compile:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17 untuk ECJ
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download ECJ, stub CLDC/MIDP
+        run: |
+          mkdir -p tools stubs build build_out
+          sudo apt-get update && sudo apt-get install -y zip unzip curl python3
+          curl -fL --retry 3 -o tools/ecj.jar "https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar"
+          curl -fL --retry 3 -o stubs/cldc.jar "https://repo.maven.apache.org/maven2/org/microemu/cldcapi10/2.0.4/cldcapi10-2.0.4.jar"
+          curl -fL --retry 3 -o stubs/midp.jar "https://repo.maven.apache.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar"
+          ls -lh tools/ecj.jar stubs/cldc.jar stubs/midp.jar
+
+      - name: Preprocess source hasil decompile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          base = Path("decompiled/KsatriaOnline_v404")
+          bad_files = []
+          fixed = 0
+
+          for p in base.rglob("*.java"):
+              s = p.read_text(encoding="utf-8", errors="ignore")
+              orig = s
+
+              if ("** GOTO" in s or "** continue" in s
+                  or re.search(r'\blbl-\d+', s) or "lbl-1000:" in s):
+                  bad_files.append(str(p))
+                  continue
+
+              # kodeNuklir_SDDE-372 -> kodeNuklir_SDDE_372
+              s = re.sub(r'([A-Za-z_][A-Za-z0-9_]*)-([0-9]+)', r'\1_\2', s)
+
+              # field boolean bernama 'int'
+              s = re.sub(r'\bboolean int;', 'boolean intFlag;', s)
+              s = re.sub(r'\bif \(int\)', 'if (intFlag)', s)
+              s = re.sub(r'\bint = (true|false);', r'intFlag = \1;', s)
+              s = re.sub(r'string = int \?', 'string = intFlag ?', s)
+
+              if s != orig:
+                  p.write_text(s, encoding="utf-8")
+                  fixed += 1
+
+          Path("bad_files.txt").write_text("\n".join(bad_files), encoding="utf-8")
+          print(f"Fixed {fixed} file; skip {len(bad_files)} file bermasalah")
+          for b in bad_files[:20]:
+              print("SKIP:", b)
+          PY
+
+      - name: Compile semua file ori pakai ECJ target 1.4
+        run: |
+          JAR="KsatriaOnline_v404.jar"
+          find "decompiled/KsatriaOnline_v404" -name '*.java' > all_sources.txt
+
+          if [ -s bad_files.txt ]; then
+            grep -Fvf bad_files.txt all_sources.txt > sources.txt || cp all_sources.txt sources.txt
+          else
+            cp all_sources.txt sources.txt
+          fi
+
+          echo "Total java: $(wc -l < all_sources.txt)"
+          echo "Dikompilasi: $(wc -l < sources.txt)"
+          echo "Di-skip: $(wc -l < bad_files.txt 2>/dev/null || echo 0)"
+
+          java -jar tools/ecj.jar \
+            -1.4 \
+            -proceedOnError \
+            -encoding UTF-8 \
+            -bootclasspath stubs/cldc.jar:stubs/midp.jar \
+            -cp "$JAR" \
+            -d build \
+            @sources.txt || true
+
+          echo "Jumlah .class hasil compile:"
+          find build -name '*.class' | wc -l
+
+      - name: Repack JAR ori
+        run: |
+          JAR="KsatriaOnline_v404.jar"
+          OUT="build_out/KsatriaOnline_v404_rebuilt.jar"
+          cp "$JAR" "$OUT"
+          jar uf "$OUT" -C build .
+          zip -d "$OUT" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' || true
+          echo "Isi awal JAR hasil rebuild:"
+          jar tf "$OUT" | head -n 30
+
+      - name: Commit hasil build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build_out
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan"
+          else
+            git commit -m "Rebuild ori 404 jar"
+            git push
+          fi
