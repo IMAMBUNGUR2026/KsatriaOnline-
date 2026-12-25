@@ -1,0 +1,20 @@
+name: Unzip JAR
+on: [push]
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract jars
+        run: |
+          mkdir -p extracted
+          for f in *.jar; do
+            [ -f "$f" ] && unzip -o "$f" -d "extracted/$(basename "$f" .jar)"
+          done
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add extracted
+          git commit -m "Auto extract jar" || echo "No changes"
+          git push
